@@ -1,0 +1,31 @@
+---
+- name: Update load balancer configuration
+  ansible.builtin.template:
+    src: "{{ playbook_dir }}/roles/deploy_lb/templates/load-balancer.conf.j2"
+    dest: /etc/nginx/sites-available/load-balancer.conf
+    mode: "0644"
+    backup: true
+  register: lb_config
+
+- name: Validate Nginx configuration
+  block:
+    - name: Check Nginx configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
+
+  rescue:
+    - name: Restore previous configuration
+      ansible.builtin.copy:
+        src: "{{ lb_config.backup_file }}"
+        dest: /etc/nginx/sites-available/load-balancer.conf
+        remote_src: true
+      when: lb_config.backup_file is defined
+
+    - name: Abort deployment
+      ansible.builtin.fail:
+        msg: "Invalid Nginx configuration. Deployment aborted."
+
+- name: Reload Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded

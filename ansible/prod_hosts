@@ -1,0 +1,9 @@
+[appserver]
+appserver1.husseinsabte.me
+appserver2.husseinsabte.me
+
+[loadbalancer]
+husseinsabte.me
+
+[database]
+husseinsabte.me

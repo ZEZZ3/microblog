@@ -1,0 +1,59 @@
+---
+- name: Rolling deployment of Microblog
+  hosts: appserver
+  remote_user: "deploy"
+  become: yes
+  become_method: sudo
+  serial: 1
+  any_errors_fatal: true
+
+  tasks:
+    - name: Disable appserver in Nginx
+      ansible.builtin.include_role:
+        name: update_lb
+        apply:
+          delegate_to: "{{ groups['loadbalancer'][0] }}"
+      vars:
+        disabled_appserver: "{{ inventory_hostname }}"
+
+    - name: Wait for existing connections
+      ansible.builtin.wait_for:
+        host: "0.0.0.0"
+        port: 8000
+        state: drained
+        timeout: 60
+
+    - name: Deploy new Microblog version
+      ansible.builtin.include_role:
+        name: deploy_app
+
+    - name: Verify deployed Microblog version
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:8000/version"
+        return_content: true
+        status_code: 200
+      register: deployed_version
+      failed_when: deployed_version.content | trim != expected_version
+
+    - name: Enable appserver in Nginx
+      ansible.builtin.include_role:
+        name: update_lb
+        apply:
+          delegate_to: "{{ groups['loadbalancer'][0] }}"
+      vars:
+        disabled_appserver: ""
+
+- name: Verify public Microblog version
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Check version through load balancer
+      ansible.builtin.uri:
+        url: "https://{{ domain_name }}/version"
+        return_content: true
+        status_code: 200
+        validate_certs: true
+      register: public_version
+      failed_when: public_version.content | trim != expected_version

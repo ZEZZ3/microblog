@@ -4,19 +4,19 @@ ansible_python_interpreter: "python3"
 
 # Where the VMs, network and IP addresses are created. Must be a location that your resource group and the school's policy allow.
 region: northeurope
-resource_group: <your resource group> # Change me
-domain_name: <your domain> # Change me
+resource_group: DIDA-HUSA24-DV1673-H26-LP2
+domain_name: husseinsabte.me
 
-admin_email: <an email>
+admin_email: husa24@student.bth.se
 
 # The VM size. Azure's policy for the course only allows some sizes, and a size can be out of capacity in a region.
 vm_size: Standard_B2ts_v2
 
 vmtags:
-    StudentId: <acronym> # Change me
+    StudentId: husa24
 
 
-pub_ssh_key_location: '<path to you local ssh public key>' # Change me, your local ssh key!
+pub_ssh_key_location: '/home/dev/.ssh/azure.pub'
 
 
 # The user Azure creates on the VMs. 10-first-minutes removes it.
@@ -28,4 +28,7 @@ server_user_groups:
 
 # Let's Encrypt only gives 5 real certificates a week for the same domain. Use true while you build and test,
 # the certificate is then not trusted by browsers. Use false when everything works to get a real certificate.
-certbot_staging: true
+certbot_staging: false
+
+mysql_database: microblog
+mysql_user: microblog

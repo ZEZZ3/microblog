@@ -63,6 +63,13 @@
     with_items: "{{ pub_ssh_key_location }}"
 
 
+-   name: Add GitHub Actions ssh-key
+    authorized_key:
+        user: "{{ server_user }}"
+        state: present
+        key: "{{ lookup('file', playbook_dir + '/files/ssh/github_actions_microblog.pub') }}"
+
+
 -   name: Add user to sudoers
     lineinfile:
         dest: /etc/sudoers

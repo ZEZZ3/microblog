@@ -1,0 +1,22 @@
+---
+- name: Start Microblog container
+  community.docker.docker_container:
+    name: microblog
+    image: "{{ microblog_image }}"
+    state: started
+    restart_policy: unless-stopped
+    ports:
+      - "8000:5000"
+    env:
+      SECRET_KEY: "{{ microblog_secret_key }}"
+      DATABASE_URL: "mysql+pymysql://{{ mysql_user }}:{{ mysql_password }}@{{ domain_name }}/{{ mysql_database }}"
+  no_log: true
+
+- name: Wait for Microblog to be ready
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:8000/version"
+    status_code: 200
+  register: microblog_health
+  until: microblog_health.status | default(0) == 200
+  retries: 30
+  delay: 5
