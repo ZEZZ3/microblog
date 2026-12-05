@@ -39,3 +39,49 @@ jobs:
           tags: husse01/microblog:${{ steps.version.outputs.number }}
           build-args: |
             APP_VERSION=${{ steps.version.outputs.number }}
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: ansible
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Ansible
+        run: |
+          python3 -m pip install ansible-core==2.18.10
+          ansible-galaxy collection install community.docker:4.8.1
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/github_actions_microblog
+          chmod 600 ~/.ssh/github_actions_microblog
+          cp files/ssh/known_hosts ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Deploy Microblog
+        env:
+          ANSIBLE_VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+          ANSIBLE_HOST_KEY_CHECKING: "True"
+        run: |
+          umask 077
+          VAULT_FILE=$(mktemp)
+          trap 'rm -f "$VAULT_FILE"' EXIT
+          printf '%s\n' "$ANSIBLE_VAULT_PASSWORD" > "$VAULT_FILE"
+
+          VERSION="${GITHUB_REF_NAME#v}"
+
+          ansible-playbook -i prod_hosts deploy_cd.yml \
+            --private-key ~/.ssh/github_actions_microblog \
+            --ssh-common-args="-o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
+            --vault-password-file "$VAULT_FILE" \
+            -e "microblog_image=husse01/microblog:$VERSION expected_version=$VERSION"

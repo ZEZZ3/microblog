@@ -55,12 +55,13 @@
         shell: /bin/bash
         groups: "{{ server_user_groups }}"
 
--   name: Add ssh-key for new user
+-   name: Add SSH keys for new user
     authorized_key:
         user: "{{ server_user }}"
         state: present
         key: "{{ lookup('file', item) }}"
-    with_items: "{{ pub_ssh_key_location }}"
+    with_fileglob:
+        - "{{ playbook_dir }}/files/ssh/*.pub"
 
 
 -   name: Add user to sudoers
