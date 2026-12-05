@@ -95,6 +95,10 @@ info:
 validate:
 	@pylint --rcfile=.pylintrc app tests
 
+# target: bandit                       - Scan Python code for security issues
+.PHONY: bandit
+bandit:
+	@bandit -r app
 
 
 # target: validate-docker              - Validate Dockerfile with hadolint

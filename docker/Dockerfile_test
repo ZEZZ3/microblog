@@ -1,11 +1,11 @@
 
 # syntax=docker/dockerfile:1.4
 
-FROM python:3.8-alpine
+FROM python:3.11-alpine
 
 WORKDIR /microblog
 
-RUN apk add --no-cache make=4.4.1-r2
+RUN apk add --no-cache make=4.4.1-r4
 
 COPY requirements requirements
 
