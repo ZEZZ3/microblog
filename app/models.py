@@ -25,7 +25,7 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True) 
     username = db.Column(db.String(64), index=True, unique=True)
     email = db.Column(db.String(120), index=True, unique=True)
-    password_hash = db.Column(db.String(128))
+    password_hash = db.Column(db.String(256))
     about_me = db.Column(db.String(140))
     last_seen = db.Column(db.DateTime, default=utcnow)
     posts = db.relationship('Post', backref='author', lazy='dynamic')
@@ -43,7 +43,6 @@ class User(UserMixin, db.Model):
         """
         Check if password hash matches set password
         """
-        current_app.logger.debug(f"Checking password {password}")
         return check_password_hash(self.password_hash, password)
 
     @staticmethod

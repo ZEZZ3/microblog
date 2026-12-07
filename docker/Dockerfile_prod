@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1.4
 
-FROM python:3.11-alpine
+FROM python:3.11.18-alpine3.24
 
-RUN adduser -D -u 1000 microblog
+RUN apk upgrade --no-cache && \
+    adduser -D -u 1000 microblog
 
 WORKDIR /home/microblog
 
@@ -12,7 +13,9 @@ COPY requirements requirements
 COPY requirements.txt microblog.py boot.sh ./
 
 RUN <<-EOF
+    python -m pip install --no-cache-dir setuptools==84.2.1
     python -m venv .venv
+    .venv/bin/pip install --no-cache-dir setuptools==84.2.1
     .venv/bin/pip3 install -r requirements.txt
 EOF
 

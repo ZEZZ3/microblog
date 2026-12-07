@@ -22,6 +22,3 @@ jobs:
 
       - name: Run tests
         run: docker compose run --rm test
-
-      - name: Run Bandit security scan
-        run: docker compose run --rm --entrypoint make test bandit

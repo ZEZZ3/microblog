@@ -1,0 +1,6 @@
+misconfigurations:
+  # Dev Container uses remoteUser in devcontainer.json.
+  # Adding USER can break access to Docker.
+  - id: DS-0002
+    paths:
+      - ".devcontainer/Dockerfile"
