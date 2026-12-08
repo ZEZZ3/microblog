@@ -26,6 +26,10 @@ class ProdConfig(Config):
     """Production configuration"""
     ENV = "production"
     DEBUG = False
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 180
+    }
 
 class DevConfig(Config):
     """Development configuration"""
