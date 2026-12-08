@@ -72,18 +72,17 @@
         state: present
         validate: '/usr/sbin/visudo -cf %s' # kan få fel med line "{{ server_user }} testing"
 
--   name: Disallow root and password ssh access
-    lineinfile:
-        path: /etc/ssh/sshd_config
-        regexp: "{{ item.regexp }}"
-        line: "{{ item.line }}"
-        state: present
-        validate: '/usr/sbin/sshd -T -f %s' # kan få fel med line "PermitRootLogin testing"
-    with_items:
-        - regexp: "^PasswordAuthentication"
-          line: "PasswordAuthentication no"
-        - regexp: "^PermitRootLogin"
-          line: "PermitRootLogin no"
+-   name: Configure secure SSH
+    template:
+        src: sshd_config.j2
+        dest: /etc/ssh/sshd_config
+        owner: root
+        group: root
+        mode: "644"
+        backup: yes
+        validate: '/usr/sbin/sshd -t -f %s'
+    vars:
+        ssh_allowed_users: "{{ server_user if ansible_user | default(root_user) == server_user else root_user + ' ' + server_user }}"
     notify: restart ssh
 
 -   name: flush handlers to restart SSH
