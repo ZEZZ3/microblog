@@ -95,7 +95,49 @@ info:
 validate:
 	@pylint --rcfile=.pylintrc app tests
 
+# target: bandit                       - Scan Python code for security issues
+.PHONY: bandit
+bandit:
+	@bandit -r app
 
+# target: trivy-image                  - Scan production image with Trivy
+.PHONY: trivy-image
+trivy-image:
+	@docker run --rm \
+		-v /var/run/docker.sock:/var/run/docker.sock \
+		aquasec/trivy:0.75.0 image \
+		--scanners vuln,secret,misconfig \
+		--no-progress \
+		--severity HIGH,CRITICAL \
+		--exit-code 1 \
+		microblog-prod:latest
+
+
+# target: trivy-fs                     - Scan project files with Trivy
+.PHONY: trivy-fs
+trivy-fs:
+	@docker run --rm \
+		-v "$(CURDIR):/project:ro" \
+		aquasec/trivy:0.75.0 fs \
+		--scanners vuln,secret,misconfig \
+		--ignorefile /project/.trivyignore.yaml \
+		--skip-dirs /project/.venv,/project/venv,/project/kubernetes \
+		--file-patterns 'dockerfile:Dockerfile_.*' \
+		--no-progress \
+		--severity HIGH,CRITICAL \
+		--exit-code 1 /project
+
+# target: dockle                       - Scan production image with Dockle
+.PHONY: dockle
+dockle:
+	@docker tag microblog-prod:latest microblog:prod
+	@docker run --rm \
+		-v /var/run/docker.sock:/var/run/docker.sock \
+		-v "$(CURDIR):/project:ro" \
+		-w /project \
+		goodwithtech/dockle:v0.4.15 \
+		--exit-code 1 \
+		microblog:prod
 
 # target: validate-docker              - Validate Dockerfile with hadolint
 .PHONY: validate-docker

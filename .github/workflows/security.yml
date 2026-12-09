@@ -1,0 +1,33 @@
+name: Security
+
+on:
+  push:
+    branches:
+      - '**'
+  workflow_call:
+
+jobs:
+  security:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build test container
+        run: docker compose build test
+
+      - name: Run Bandit security scan
+        run: docker compose run --rm --entrypoint make test bandit
+
+      - name: Build production image
+        run: docker compose build prod
+
+      - name: Run Trivy image scan
+        run: make trivy-image
+
+      - name: Run Trivy filesystem scan
+        run: make trivy-fs
+
+      - name: Run Dockle scan
+        run: make dockle

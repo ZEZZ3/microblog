@@ -1,0 +1,3 @@
+# False positive from the Python base image.
+# apk add already uses --no-cache for build dependencies.
+DKL-DI-0004
