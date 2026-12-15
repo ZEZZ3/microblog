@@ -14,6 +14,11 @@ def version():
     """Return the application version."""
     return current_app.config['APP_VERSION']
 
+@bp.route('/error')
+def trigger_error():
+    """Generate an intentional server error for monitoring."""
+    raise RuntimeError("Intentional error for monitoring")
+
 @bp.before_request
 def before_request():
     """
