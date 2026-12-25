@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: microblog
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: microblog
+  template:
+    metadata:
+      labels:
+        app: microblog
+    spec:
+      containers:
+      - name: microblog
+        image: husse01/microblog:11.2.0
+        ports:
+        - containerPort: 5000
+        env:
+        - name: SECRET_KEY
+          value: "dev-secret-key"
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secrets
+              key: DB_PASSWORD
+        - name: DATABASE_URL
+          value: "mysql+pymysql://microblog:$(DB_PASSWORD)@mysql/microblog"
+        resources:
+          requests:
+            cpu: "100m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
